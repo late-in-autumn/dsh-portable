@@ -1,0 +1,10 @@
+{
+  "upstream": "https://github.com/weijiafu14/pi2dsh",
+  "baseVersion": "0.28.0-next.1",
+  "artifact": "engine\\pi2dsh-0.28.0-dshportable.1.tgz",
+  "sha256": "16d32b2ce3862ff0154799325a004c4b711551cd92ff272cb73362aae2c99ed9",
+  "targetDsh": "0.3.0-rc.2",
+  "targetNode": ">=24.9.0",
+  "status": "unupstreamed-dsh-portable-fork",
+  "note": "Renamed artifact for distribution; package internals remain the tested build. Update this file from a reproducible build when the fork changes."
+}

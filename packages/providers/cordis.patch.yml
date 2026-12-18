@@ -1,0 +1,83 @@
+- id: llm-pi-ai
+  config:
+    providers:
+      github-copilot:
+        displayName: GitHub Copilot
+        apiKeyEnv: PI2DSH_OAUTH_GITHUB_COPILOT
+      openai-codex:
+        displayName: OpenAI Codex
+        apiKeyEnv: PI2DSH_OAUTH_OPENAI_CODEX
+      kimi-coding:
+        displayName: Kimi for Coding
+        apiKeyEnv: PI2DSH_OAUTH_KIMI_CODING
+      huggingface:
+        displayName: Hugging Face
+        apiKeyEnv: HF_TOKEN
+      longcat-cn:
+        displayName: LongCat CN
+        apiKeyEnv: LONGCAT_CN_API_KEY
+        api: anthropic-messages
+        baseURL: https://api.longcat.chat/anthropic
+        compat:
+          supportsTemperature: false
+        defaultInput: [text, image]
+        models:
+          - id: LongCat-2.5
+            name: LongCat 2.5
+            contextWindow: 1048576
+            maxTokens: 262144
+            reasoningEfforts: &longcat-reasoning
+              off:
+              minimal: minimal
+              low: low
+              medium: medium
+              high: high
+          - id: LongCat-2.5-Preview
+            name: LongCat 2.5 Preview
+            contextWindow: 1048576
+            maxTokens: 262144
+            reasoningEfforts: *longcat-reasoning
+          - id: LongCat-2.0
+            name: LongCat 2.0
+            contextWindow: 1048576
+            maxTokens: 131072
+            reasoningEfforts: *longcat-reasoning
+      longcat-global:
+        displayName: LongCat Global
+        apiKeyEnv: LONGCAT_GLOBAL_API_KEY
+        api: anthropic-messages
+        baseURL: https://api.longcat.ai/anthropic
+        compat:
+          supportsTemperature: false
+        defaultInput: [text, image]
+        models:
+          - id: LongCat-2.5
+            name: LongCat 2.5
+            contextWindow: 1048576
+            maxTokens: 262144
+            reasoningEfforts: *longcat-reasoning
+          - id: LongCat-2.5-Preview
+            name: LongCat 2.5 Preview
+            contextWindow: 1048576
+            maxTokens: 262144
+            reasoningEfforts: *longcat-reasoning
+          - id: LongCat-2.0
+            name: LongCat 2.0
+            contextWindow: 1048576
+            maxTokens: 131072
+            reasoningEfforts: *longcat-reasoning
+      mistral:
+        displayName: Mistral
+        apiKeyEnv: MISTRAL_API_KEY
+      opencode:
+        displayName: OpenCode Zen
+        apiKeyEnv: OPENCODE_API_KEY
+      opencode-go:
+        displayName: OpenCode Go
+        apiKeyEnv: OPENCODE_API_KEY
+      openrouter:
+        displayName: OpenRouter
+        apiKeyEnv: OPENROUTER_API_KEY
+      xai:
+        displayName: SpaceXSI
+        apiKeyEnv: XAI_API_KEY

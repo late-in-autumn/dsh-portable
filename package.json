@@ -1,0 +1,16 @@
+{
+  "name": "dsh-portable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "pwsh -NoProfile -File ./scripts/check.ps1"
+  },
+  "devDependencies": {
+    "yaml": "^2.9.0"
+  },
+  "engines": {
+    "node": ">=24.9.0"
+  },
+  "description": "Vendor-agnostic DeepSeek Harness distribution with pinned pi2dsh, common providers, and pi-mcp-adapter support"
+}

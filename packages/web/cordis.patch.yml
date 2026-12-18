@@ -1,0 +1,15 @@
+# Web-only DSH infrastructure disabled; pi-mcp-adapter and Pi web tools own it.
+- id: desktop-product-telemetry
+  disabled: true
+
+- id: product-analytics
+  disabled: true
+
+- id: mcp-manager
+  disabled: true
+
+- id: mcp-account
+  disabled: true
+
+- id: ui-settings-web-search
+  disabled: true

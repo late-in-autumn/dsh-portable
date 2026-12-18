@@ -1,0 +1,89 @@
+- id: tool-bash
+  name: '@deepseek-ai/dsh-tool-bash'
+  disabled: !!js process.platform === 'win32'
+
+- id: tool-pwsh
+  disabled: true
+
+- id: tool-fs
+  disabled: true
+
+- id: tool-fs-search
+  disabled: true
+
+- id: tool-jobs
+  disabled: true
+
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-subagent
+  disabled: true
+
+- id: tool-subagent-fork
+  disabled: true
+
+- id: workflow-ptc
+  disabled: true
+
+- id: tool-workflow
+  disabled: true
+
+- id: tool-todo
+  disabled: true
+
+- id: command-goal
+  disabled: true
+
+- id: tool-goal
+  disabled: true
+
+- id: plan-mode
+  disabled: true
+
+- id: tool-result-pruner
+  disabled: true
+
+- id: agent-instructions
+  config:
+    maxBytes: 65536
+
+- insert:
+    - id: persona
+      name: '@deepseek-ai/dsh-persona'
+      config:
+        prefix: |-
+          You are an AI agent powered by DeepSeek Harness.
+          Current model: {{provider}}/{{model}}.
+        complete: true
+        includeRuntimeContext: true
+
+    - id: time-context
+      name: '@deepseek-ai/dsh-time-context'
+
+    - id: persistent-shell
+      name: cordis:group
+      group: true
+      isolate:
+        terminals: true
+      config:
+        - id: pty
+          name: '@deepseek-ai/dsh-terminal'
+        - id: terminal-bash
+          name: '@deepseek-ai/dsh-terminal-bash'
+          disabled: !!js process.platform === 'win32'
+          config:
+            timeoutMs: 300000
+        - id: persistent-bash
+          name: '@deepseek-ai/dsh-tool-bash-persistent'
+          disabled: !!js process.platform === 'win32' || process.env.DSH_PORTABLE_PERSISTENT_SHELL !== '1'
+          config:
+            timeoutMs: 300000
+            description: |-
+              Run commands in a bash shell
+              * When invoking this tool, the contents of the "command" parameter does NOT need to be XML-escaped.
+              * Network access depends on the task environment. Prefer configured mirrors/proxies when they are available.
+              * State is persistent across command calls and discussions with the user.
+              * To inspect a particular line range of a file, e.g. lines 10-25, try 'sed -n 10,25p /path/to/the/file'.
+              * Please avoid commands that may produce a very large amount of output.
+              * Please run long lived commands in the background, e.g. 'sleep 10 &' or start a server in the background.

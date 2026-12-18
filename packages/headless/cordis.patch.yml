@@ -1,0 +1,58 @@
+- id: credentials
+  disabled: false
+
+- id: authorization
+  disabled: false
+
+- id: deepseek-account
+  disabled: false
+
+- id: agent-preset-registry
+  disabled: false
+  config:
+    default: portable
+
+- insert:
+    - id: preset-portable
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: portable
+        name: Portable
+        description: Make DeepSeek Harness vendor-agnostic
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                You are an AI agent powered by DeepSeek Harness.
+                Current model: {{provider}}/{{model}}.
+              complete: true
+              includeRuntimeContext: true
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: persistent-shell
+            name: cordis:group
+            group: true
+            isolate:
+              terminals: true
+            config:
+              - id: pty
+                name: '@deepseek-ai/dsh-terminal'
+              - id: terminal-bash
+                name: '@deepseek-ai/dsh-terminal-bash'
+                disabled: !!js process.platform === 'win32'
+                config:
+                  timeoutMs: 300000
+              - id: persistent-bash
+                name: '@deepseek-ai/dsh-tool-bash-persistent'
+                disabled: !!js process.platform === 'win32' || process.env.DSH_PORTABLE_PERSISTENT_SHELL !== '1'
+                config:
+                  timeoutMs: 300000

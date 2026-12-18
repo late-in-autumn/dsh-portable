@@ -1,0 +1,92 @@
+param()
+Set-StrictMode -Version Latest
+$ErrorActionPreference = 'Stop'
+
+$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$engine = Join-Path $root 'engine\pi2dsh-0.28.0-dshportable.1.tgz'
+$expected = ((Get-Content (Join-Path $root 'SHA256SUMS') | Select-Object -First 1) -split '\s+')[0]
+$actual = (Get-FileHash -LiteralPath $engine -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($actual -ne $expected.ToLowerInvariant()) { throw 'engine checksum mismatch' }
+
+$validator = @'
+import fs from 'node:fs'
+import path from 'node:path'
+import { parseDocument } from 'yaml'
+
+const root = process.argv[1]
+const packagesRoot = path.join(root, 'packages')
+for (const entry of fs.readdirSync(packagesRoot, { withFileTypes: true }).filter(item => item.isDirectory())) {
+  const dir = path.join(packagesRoot, entry.name)
+  const manifestPath = path.join(dir, 'package.json')
+  const patchPath = path.join(dir, 'cordis.patch.yml')
+  JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
+  const document = parseDocument(fs.readFileSync(patchPath, 'utf8'))
+  if (document.errors.length) throw document.errors[0]
+}
+JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+'@
+node --input-type=module -e $validator $root
+if ($LASTEXITCODE -ne 0) { throw 'manifest or YAML validation failed' }
+
+$sourceFiles = @(Get-ChildItem -Recurse -Force -File $root | Where-Object {
+  $_.FullName -notmatch '[\\/](?:\.git|node_modules)[\\/]'
+})
+$trackedEnv = & git -C $root ls-files --error-unmatch .env 2>$null
+if ($LASTEXITCODE -eq 0 -and $trackedEnv) { throw 'tracked private .env found' }
+foreach ($entry in @('skills', 'dist-assets', 'dsh-private-overlay')) {
+  $hits = $sourceFiles | Where-Object FullName -Match ([regex]::Escape($entry))
+  if ($hits) { throw "private/legacy material found: $entry" }
+}
+
+$providerPatch = Get-Content -Raw (Join-Path $root 'packages\providers\cordis.patch.yml')
+if ($providerPatch -match 'command-code:') { throw 'Command Code must remain pi2dsh-owned, not a static llm-pi-ai provider' }
+foreach ($provider in @('longcat-cn:', 'longcat-global:')) {
+  if ($providerPatch -notmatch [regex]::Escape($provider)) { throw "missing public provider: $provider" }
+}
+if ($providerPatch -notmatch 'displayName: SpaceXSI\s*\r?\n\s*apiKeyEnv: XAI_API_KEY') {
+  throw 'SpaceXSI must use XAI_API_KEY instead of OAuth - SuperGrok Subscription log-in is not supported by llm-pi-ai'
+}
+foreach ($installer in @('install.ps1', 'install.sh')) {
+  $text = Get-Content -Raw (Join-Path $root $installer)
+  if ($text -notmatch 'pi-mcp-adapter@7\.0\.1') { throw "$installer missing pinned pi-mcp-adapter" }
+}
+$envExample = Get-Content -Raw (Join-Path $root '.env.example')
+if ($envExample -notmatch 'MCP_DIRECT_TOOLS=__none__') {
+  throw 'proxy-only MCP compatibility flag missing'
+}
+$corePatch = Get-Content -Raw (Join-Path $root 'packages\core\cordis.patch.yml')
+$coreManifest = Get-Content -Raw (Join-Path $root 'packages\core\package.json')
+if ($corePatch -notmatch "name: '@late-in-autumn/execute-powershell-dsh'") { throw 'public core missing execute-powershell row' }
+if ($coreManifest -notmatch '"@late-in-autumn/execute-powershell-dsh"') { throw 'public core missing execute-powershell dependency' }
+foreach ($row in @('mcp-resources')) {
+  if ($corePatch -notmatch ("- id: " + [regex]::Escape($row) + "\s*\r?\n\s*disabled: true")) {
+    throw "native MCP row not disabled: $row"
+  }
+}
+foreach ($row in @('web-search-deepseek', 'web-deepseek-api')) {
+  if ($corePatch -notmatch ("- id: " + [regex]::Escape($row) + "\s*\r?\n\s*disabled: true")) {
+    throw "DeepSeek web row not disabled: $row"
+  }
+}
+
+$acpPatch = Get-Content -Raw (Join-Path $root 'packages\acp\cordis.patch.yml')
+if ($acpPatch -match '(?m)^\s*provider:|(?m)^\s*model:' -or $corePatch -match '- id: agent-default-model') {
+  throw 'public bundles must leave the default model empty'
+}
+
+$webPatch = Get-Content -Raw (Join-Path $root 'packages\web\cordis.patch.yml')
+foreach ($row in @('desktop-product-telemetry', 'product-analytics', 'mcp-manager', 'mcp-account', 'ui-settings-web-search')) {
+  if ($corePatch -match ("- id: " + [regex]::Escape($row))) { throw "web-only row leaked into core: $row" }
+  if ($webPatch -notmatch ("- id: " + [regex]::Escape($row) + "\s*\r?\n\s*disabled: true")) {
+    throw "web-only row not disabled in web package: $row"
+  }
+}
+
+foreach ($patch in @('preset', 'acp', 'headless')) {
+  $shellPatch = Get-Content -Raw (Join-Path $root "packages\$patch\cordis.patch.yml")
+  if ($shellPatch -notmatch "name: '@deepseek-ai/dsh-tool-bash'") { throw "Unix bash tool missing: $patch" }
+  if ($shellPatch -notmatch 'DSH_PORTABLE_PERSISTENT_SHELL') { throw "persistent shell opt-in gate missing: $patch" }
+  $manifest = Get-Content -Raw (Join-Path $root "packages\$patch\package.json")
+  if ($manifest -notmatch '"@deepseek-ai/dsh-tool-bash"') { throw "Unix bash peer dependency missing: $patch" }
+}
+Write-Output 'DSH Portable checks passed.'

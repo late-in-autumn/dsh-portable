@@ -1,0 +1,30 @@
+- id: session-telemetry-otel
+  disabled: true
+
+- id: llm-deepseek
+  disabled: true
+
+- id: llm-deepseek-account
+  disabled: true
+
+- id: tool-web
+  disabled: true
+
+# Native DSH MCP infrastructure disabled; pi-mcp-adapter owns MCP for this profile.
+- id: mcp-resources
+  disabled: true
+
+# DeepSeek-backed web search disabled; Pi MCP owns search.
+- id: web-search-deepseek
+  disabled: true
+
+- id: web-deepseek-api
+  disabled: true
+
+- insert:
+    - id: execute-powershell
+      name: '@late-in-autumn/execute-powershell-dsh'
+      disabled: !!js process.platform !== 'win32'
+      config:
+        disableBuiltinPwsh: true
+        persistentSessions: false
