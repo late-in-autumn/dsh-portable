@@ -63,18 +63,28 @@ function Write-Launcher([string]$name, [string]$profile, [string]$extraArgs = ''
 }
 
 if (-not $EngineSpec) {
-  $EngineSpec = Join-Path $root 'engine\pi2dsh-0.28.0-dshportable.1.tgz'
-  $expected = ((Get-Content (Join-Path $root 'SHA256SUMS') | Select-Object -First 1) -split '\s+')[0]
-  $actual = (Get-FileHash -LiteralPath $EngineSpec -Algorithm SHA256).Hash.ToLowerInvariant()
-  if ($actual -ne $expected.ToLowerInvariant()) { throw 'Bundled pi2dsh fork checksum verification failed.' }
+  $EngineSpec = Join-Path $root 'engine\pi2dsh-0.28.0-dshportable.2.tgz'
 }
+$TuiSpec = Join-Path $root 'engine\dsh-tui-0.21.3-dshportable.1.tgz'
 if (-not (Test-Path -LiteralPath $EngineSpec)) { throw "Missing pi2dsh engine spec: $EngineSpec" }
+if (-not (Test-Path -LiteralPath $TuiSpec)) { throw "Missing dsh-TUI spec: $TuiSpec" }
+$checksums = Get-Content (Join-Path $root 'SHA256SUMS') | Where-Object { $_.Trim() } | ForEach-Object {
+  $parts = $_ -split '\s+', 2
+  [PSCustomObject]@{ Hash = $parts[0]; Path = $parts[1] }
+}
+foreach ($artifact in @($EngineSpec, $TuiSpec)) {
+  $relative = [IO.Path]::GetRelativePath($root, $artifact).Replace('\', '/')
+  $record = $checksums | Where-Object Path -eq $relative | Select-Object -First 1
+  if (-not $record) { throw "No checksum recorded for bundled artifact: $relative" }
+  $actual = (Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $record.Hash.ToLowerInvariant()) { throw "Bundled artifact checksum verification failed: $relative" }
+}
 
 foreach ($profile in @('tui', 'web', 'acp', 'headless')) {
   Remove-LegacyBundles $profile
 }
 
-Invoke-Dsh plugin --profile tui add '@deepseek-harness-tui/dsh-tui@0.21.3'
+Invoke-Dsh plugin --profile tui add $TuiSpec
 Invoke-Dsh plugin --profile tui add "file:$root\packages\core" "file:$root\packages\providers" "file:$root\packages\preset"
 Invoke-Dsh plugin --profile web add "file:$root\packages\core" "file:$root\packages\providers" "file:$root\packages\preset" "file:$root\packages\web"
 Invoke-Dsh plugin --profile acp add "file:$root\packages\core" "file:$root\packages\providers" "file:$root\packages\acp"

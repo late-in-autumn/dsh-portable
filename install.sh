@@ -32,15 +32,24 @@ fi
 if [[ -n "${DSH_PORTABLE_ENGINE_SPEC:-}" ]]; then
   engine_spec="$DSH_PORTABLE_ENGINE_SPEC"
 else
-  engine_spec="$root/engine/pi2dsh-0.28.0-dshportable.1.tgz"
-  expected="$(node -e "const s=require('node:fs').readFileSync(process.argv[1],'utf8'); console.log(s.trim().split(/\\s+/)[0])" "$root/SHA256SUMS")"
-  actual="$(node -e "const f=require('node:fs'),c=require('node:crypto'); console.log(c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex'))" "$engine_spec")"
-  if [[ "$actual" != "$expected" ]]; then
-    echo 'Bundled pi2dsh fork checksum verification failed.' >&2
+  engine_spec="$root/engine/pi2dsh-0.28.0-dshportable.2.tgz"
+fi
+tui_spec="$root/engine/dsh-tui-0.21.3-dshportable.1.tgz"
+[[ -f "$engine_spec" ]] || { echo "Missing pi2dsh engine spec: $engine_spec" >&2; exit 2; }
+[[ -f "$tui_spec" ]] || { echo "Missing dsh-TUI spec: $tui_spec" >&2; exit 2; }
+for artifact in "$engine_spec" "$tui_spec"; do
+  relative="${artifact#"$root/"}"
+  expected="$(awk -v path="$relative" '$2 == path { print $1 }' "$root/SHA256SUMS")"
+  if [[ -z "$expected" ]]; then
+    echo "No checksum recorded for bundled artifact: $relative" >&2
     exit 2
   fi
-fi
-[[ -f "$engine_spec" ]] || { echo "Missing pi2dsh engine spec: $engine_spec" >&2; exit 2; }
+  actual="$(node -e "const f=require('node:fs'),c=require('node:crypto'); console.log(c.createHash('sha256').update(f.readFileSync(process.argv[1])).digest('hex'))" "$artifact")"
+  if [[ "$actual" != "$expected" ]]; then
+    echo "Bundled artifact checksum verification failed: $relative" >&2
+    exit 2
+  fi
+done
 
 quote_array() {
   printf -v quoted '%q ' "$@"
@@ -89,7 +98,7 @@ for profile in tui web acp headless; do
   remove_legacy_bundles "$profile"
 done
 
-"${dsh_command[@]}" plugin --profile tui add '@deepseek-harness-tui/dsh-tui@0.21.3'
+"${dsh_command[@]}" plugin --profile tui add "$tui_spec"
 "${dsh_command[@]}" plugin --profile tui add "file:$root/packages/core" "file:$root/packages/providers" "file:$root/packages/preset"
 "${dsh_command[@]}" plugin --profile web add "file:$root/packages/core" "file:$root/packages/providers" "file:$root/packages/preset" "file:$root/packages/web"
 "${dsh_command[@]}" plugin --profile acp add "file:$root/packages/core" "file:$root/packages/providers" "file:$root/packages/acp"

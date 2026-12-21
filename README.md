@@ -28,7 +28,7 @@ belong in a separate private overlay (see [Private material](#private-material))
 
 | Component | Pinned to |
 |---|---|
-| DSH host | `0.3.0-rc.2` peer range |
+| DSH host | `0.3.0-rc.4` peer range |
 | Node.js | `>= 24.9.0` |
 | Compatibility engine | bundled artifact in `engine/` (see below) |
 | Command Code provider | @commandcode/pi-commandcode-provider@0.3.0 |
@@ -179,7 +179,7 @@ variables above.
 ## The pinned compatibility engine
 
 The Pi bridge is a **tested, currently unupstreamed pi2dsh fork**, bundled as
-`engine/pi2dsh-0.28.0-dshportable.1.tgz`.
+`engine/pi2dsh-0.28.0-dshportable.2.tgz`.
 
 - The artifact filename is renamed so the distribution does not claim to be the
   upstream `pi2dsh@0.28.0-next.1` release; the package metadata inside the tarball is

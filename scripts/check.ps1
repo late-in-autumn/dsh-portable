@@ -3,10 +3,17 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$engine = Join-Path $root 'engine\pi2dsh-0.28.0-dshportable.1.tgz'
-$expected = ((Get-Content (Join-Path $root 'SHA256SUMS') | Select-Object -First 1) -split '\s+')[0]
-$actual = (Get-FileHash -LiteralPath $engine -Algorithm SHA256).Hash.ToLowerInvariant()
-if ($actual -ne $expected.ToLowerInvariant()) { throw 'engine checksum mismatch' }
+$checksums = Get-Content (Join-Path $root 'SHA256SUMS') | Where-Object { $_.Trim() } | ForEach-Object {
+  $parts = $_ -split '\s+', 2
+  [PSCustomObject]@{ Hash = $parts[0]; Path = $parts[1] }
+}
+foreach ($relative in @('engine/pi2dsh-0.28.0-dshportable.2.tgz', 'engine/dsh-tui-0.21.3-dshportable.1.tgz')) {
+  $artifact = Join-Path $root $relative.Replace('/', [IO.Path]::DirectorySeparatorChar)
+  $record = $checksums | Where-Object Path -eq $relative | Select-Object -First 1
+  if (-not $record) { throw "checksum record missing: $relative" }
+  $actual = (Get-FileHash -LiteralPath $artifact -Algorithm SHA256).Hash.ToLowerInvariant()
+  if ($actual -ne $record.Hash.ToLowerInvariant()) { throw "artifact checksum mismatch: $relative" }
+}
 
 $validator = @'
 import fs from 'node:fs'

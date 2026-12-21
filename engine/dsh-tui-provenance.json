@@ -1,0 +1,11 @@
+{
+  "upstream": "https://github.com/ccch1mneyyy/dsh-TUI",
+  "baseVersion": "0.21.3",
+  "artifact": "engine/dsh-tui-0.21.3-dshportable.1.tgz",
+  "sha256": "f37f827505cccbac38e7f75422eca3b89b29d8674c8d1d954ce0a717d77a8bbd",
+  "targetDsh": "0.3.0-rc.4",
+  "sourceRef": "v0.21.3",
+  "branch": "dsh-0.3-rc4-compat",
+  "status": "oracle-validated-dsh-portable-fork",
+  "note": "The published 0.21.3 peer metadata and validation fixtures are extended to DSH 0.3.0-rc.4; package code otherwise remains the tested v0.21.3 source."
+}
