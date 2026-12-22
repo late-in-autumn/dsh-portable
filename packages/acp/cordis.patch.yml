@@ -55,7 +55,7 @@
         prefix: |-
           You are an AI agent powered by DeepSeek Harness.
           Current model: {{provider}}/{{model}}.
-        complete: true
+        complete: false
         includeRuntimeContext: true
 
     - id: time-context

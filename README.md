@@ -73,7 +73,7 @@ The installer:
 1. Verifies the bundled engine checksum (`SHA256SUMS`).
 2. Removes known bundles from the previous `@local/dsh-*` layout when they are installed.
 3. Installs the public packages into `tui`, `web`, `acp`, and `headless`.
-4. Installs the bundled pi2dsh engine, the Command Code provider, `@tintinweb/pi-subagents@0.27.0`, and `pi-mcp-adapter@7.0.1` into every profile.
+4. Installs the bundled pi2dsh engine, the Command Code provider, `@tintinweb/pi-subagents@0.20.0`, and `pi-mcp-adapter@7.0.1` into every profile.
 5. Disables DSH's built-in subagent plugins so pi-subagents is the sole subagent implementation.
 6. Provides `execute_powershell` on Windows from the public `core` package.
 

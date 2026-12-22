@@ -92,7 +92,7 @@ Invoke-Dsh plugin --profile headless add "file:$root\packages\core" "file:$root\
 foreach ($profile in @('tui', 'web', 'acp', 'headless')) {
   Invoke-Dsh plugin --profile $profile add $EngineSpec
   Invoke-Dsh plugin --profile $profile add '@commandcode/pi-commandcode-provider@0.3.0'
-  Invoke-Dsh plugin --profile $profile add '@tintinweb/pi-subagents@0.27.0'
+  Invoke-Dsh plugin --profile $profile add '@tintinweb/pi-subagents@0.20.0'
   Invoke-Dsh plugin --profile $profile add 'pi-mcp-adapter@7.0.1'
 }
 

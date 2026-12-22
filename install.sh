@@ -107,7 +107,7 @@ done
 for profile in tui web acp headless; do
   "${dsh_command[@]}" plugin --profile "$profile" add "$engine_spec"
   "${dsh_command[@]}" plugin --profile "$profile" add '@commandcode/pi-commandcode-provider@0.3.0'
-  "${dsh_command[@]}" plugin --profile "$profile" add '@tintinweb/pi-subagents@0.27.0'
+  "${dsh_command[@]}" plugin --profile "$profile" add '@tintinweb/pi-subagents@0.20.0'
   "${dsh_command[@]}" plugin --profile "$profile" add 'pi-mcp-adapter@7.0.1'
 done
 

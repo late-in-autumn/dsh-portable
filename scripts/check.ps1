@@ -60,6 +60,13 @@ foreach ($entry in @('skills', 'dist-assets', 'dsh-private-overlay')) {
   if ($hits) { throw "private/legacy material found: $entry" }
 }
 
+foreach ($profile in @('preset', 'acp', 'headless')) {
+  $profilePatch = Get-Content -Raw (Join-Path $root "packages\$profile\cordis.patch.yml")
+  if ($profilePatch -match 'complete:\s*true') {
+    throw "$profile must not register a complete persona while pi2dsh supplies the child complete prompt"
+  }
+}
+
 $providerPatch = Get-Content -Raw (Join-Path $root 'packages\providers\cordis.patch.yml')
 if ($providerPatch -match 'command-code:') { throw 'Command Code must remain pi2dsh-owned, not a static llm-pi-ai provider' }
 foreach ($provider in @('longcat-cn:', 'longcat-global:')) {
@@ -71,6 +78,7 @@ if ($providerPatch -notmatch 'displayName: SpaceXSI\s*\r?\n\s*apiKeyEnv: XAI_API
 foreach ($installer in @('install.ps1', 'install.sh')) {
   $text = Get-Content -Raw (Join-Path $root $installer)
   if ($text -notmatch 'pi-mcp-adapter@7\.0\.1') { throw "$installer missing pinned pi-mcp-adapter" }
+  if ($text -notmatch '@tintinweb/pi-subagents@0\.20\.0') { throw "$installer missing pi2dsh-compatible pi-subagents pin" }
 }
 $envExample = Get-Content -Raw (Join-Path $root '.env.example')
 if ($envExample -notmatch 'MCP_DIRECT_TOOLS=__none__') {
