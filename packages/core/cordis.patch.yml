@@ -10,6 +10,17 @@
 - id: tool-web
   disabled: true
 
+# Native DSH subagents are disabled. The pi2dsh bridge mounts @tintinweb/pi-subagents,
+# which owns subagent lifecycle and per-agent turn limits.
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-subagent
+  disabled: true
+
+- id: tool-subagent-fork
+  disabled: true
+
 # Native DSH MCP infrastructure disabled; pi-mcp-adapter owns MCP for this profile.
 - id: mcp-resources
   disabled: true

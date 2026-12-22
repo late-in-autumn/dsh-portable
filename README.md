@@ -71,8 +71,9 @@ The installer:
 1. Verifies the bundled engine checksum (`SHA256SUMS`).
 2. Removes known bundles from the previous `@local/dsh-*` layout when they are installed.
 3. Installs the public packages into `tui`, `web`, `acp`, and `headless`.
-4. Installs the bundled pi2dsh engine, the Command Code provider, and `pi-mcp-adapter@7.0.1` into every profile.
-5. Provides `execute_powershell` on Windows from the public `core` package.
+4. Installs the bundled pi2dsh engine, the Command Code provider, `@tintinweb/pi-subagents@0.27.0`, and `pi-mcp-adapter@7.0.1` into every profile.
+5. Disables DSH's built-in subagent plugins so pi-subagents is the sole subagent implementation.
+6. Provides `execute_powershell` on Windows from the public `core` package.
 
 It installs the MCP **adapter**, but not MCP server definitions, skills, private tools, or credentials. Optional launchers load a repository `.env` file and preserve `MCP_DIRECT_TOOLS=__none__`. Server-specific variables, including Brave credentials, belong in the private overlay.
 
