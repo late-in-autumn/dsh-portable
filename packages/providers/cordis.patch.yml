@@ -37,6 +37,11 @@
             contextWindow: 1048576
             maxTokens: 262144
             reasoningEfforts: *longcat-reasoning
+          - id: LongCat-2.6-Flash-Preview
+            name: LongCat 2.6 Flash Preview
+            contextWindow: 1048576
+            maxTokens: 262144
+            reasoningEfforts: *longcat-reasoning
           - id: LongCat-2.0
             name: LongCat 2.0
             contextWindow: 1048576
@@ -58,6 +63,11 @@
             reasoningEfforts: *longcat-reasoning
           - id: LongCat-2.5-Preview
             name: LongCat 2.5 Preview
+            contextWindow: 1048576
+            maxTokens: 262144
+            reasoningEfforts: *longcat-reasoning
+          - id: LongCat-2.6-Flash-Preview
+            name: LongCat 2.6 Flash Preview
             contextWindow: 1048576
             maxTokens: 262144
             reasoningEfforts: *longcat-reasoning
