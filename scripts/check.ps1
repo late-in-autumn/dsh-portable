@@ -3,6 +3,21 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
+$license = Get-Content -Raw (Join-Path $root 'LICENSE')
+if ($license -notmatch 'MIT \+ NO CLAUDE License \(MITNC-1\.0\)' -or
+    $license -notmatch 'SPDX-License-Identifier: LicenseRef-MITNC-1\.0') {
+  throw 'root LICENSE is not the expected MITNC-1.0 license'
+}
+foreach ($manifest in @(Get-ChildItem -Recurse -File (Join-Path $root 'packages') -Filter package.json)) {
+  $json = Get-Content -Raw $manifest | ConvertFrom-Json
+  if ($json.license -ne 'SEE LICENSE IN LICENSE') { throw "package manifest missing MITNC license reference: $($manifest.FullName)" }
+  $packageLicense = Join-Path $manifest.DirectoryName 'LICENSE'
+  if (-not (Test-Path -LiteralPath $packageLicense)) { throw "package LICENSE missing: $($manifest.DirectoryName)" }
+  if ((Get-Content -Raw $packageLicense) -ne $license) { throw "package LICENSE differs from repository LICENSE: $($manifest.DirectoryName)" }
+}
+$rootManifest = Get-Content -Raw (Join-Path $root 'package.json') | ConvertFrom-Json
+if ($rootManifest.license -ne 'SEE LICENSE IN LICENSE') { throw 'root package manifest missing MITNC license reference' }
+
 $checksums = Get-Content (Join-Path $root 'SHA256SUMS') | Where-Object { $_.Trim() } | ForEach-Object {
   $parts = $_ -split '\s+', 2
   [PSCustomObject]@{ Hash = $parts[0]; Path = $parts[1] }

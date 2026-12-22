@@ -1,5 +1,7 @@
 # DSH Portable
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
+
 **A vendor-agnostic (portable) DeepSeek Harness distribution with built-in Pi compatibility.**
 
 DSH Portable turns stock DSH into a neutral agent host: the DeepSeek-account and
@@ -234,6 +236,15 @@ not a substitute for booting the profiles and testing their runtime composition.
 
 ## License
 
-Distribution packaging: see repository LICENSE. Bundled engine: MIT (see
-`engine/LICENSE`); vendored Pi sources retain their upstream notice
-(`engine/PI-LICENSE`). Command Code provider: Apache-2.0, installed from npm.
+The original DSH Portable distribution work (installers, profile packages,
+configuration patches, scripts, and project documentation) is source-available
+under [`MITNC-1.0`](LICENSE), SPDX identifier `LicenseRef-MITNC-1.0`.
+
+That scope does not replace or override third-party licenses. Bundled pi2dsh and
+vendored Pi sources remain MIT-licensed (`engine/LICENSE` and `engine/PI-LICENSE`),
+and the bundled DSH TUI remains MIT-licensed as recorded inside its tarball.
+Installed npm components retain their own licenses: Command Code is Apache-2.0;
+pi-subagents, pi-mcp-adapter, and execute-powershell-dsh are MIT.
+
+See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) for the complete scope,
+component inventory, notices, and provenance requirements.
