@@ -22,7 +22,7 @@ belong in a separate private overlay (see [Private material](#private-material))
 | Pi compatibility | The bundled pi2dsh engine mounts Pi packages from npm as native DSH plugins |
 | MCP adapter | pi-mcp-adapter@7.0.1 is installed in every profile; server definitions remain user/private configuration |
 | PowerShell | `@late-in-autumn/execute-powershell-dsh` is the public Windows PowerShell tool and replaces built-in `pwsh` when active |
-| Command Code | `@commandcode/pi-commandcode-provider` with a live, multi-protocol model catalog served through pi2dsh |
+| Command Code | the GitHub fork `late-in-autumn/pi-commandcode-provider` with session affinity support and a live, multi-protocol model catalog served through pi2dsh |
 | Portable preset | A `portable` agent preset for web/TUI with persona, compaction, terminals, the platform shell tool, and the file-tools toggle; persistent shell tools are opt-in |
 | Surfaces | `web`, `tui`, `acp`, and `headless` profile bundles |
 
@@ -33,7 +33,7 @@ belong in a separate private overlay (see [Private material](#private-material))
 | DSH host | `0.3.0-rc.4` peer range |
 | Node.js | `>= 24.9.0` |
 | Compatibility engine | bundled artifact in `engine/` (see below) |
-| Command Code provider | @commandcode/pi-commandcode-provider@0.3.0 |
+| Command Code provider | GitHub `late-in-autumn/pi-commandcode-provider` at `713a5c292afac362856fcd3c3882daa13c5b6642` |
 | MCP adapter | pi-mcp-adapter@7.0.1 |
 
 The installer verifies the bundled engine checksum; only the matrix above is tested.
@@ -73,7 +73,7 @@ The installer:
 1. Verifies the bundled engine checksum (`SHA256SUMS`).
 2. Removes known bundles from the previous `@local/dsh-*` layout when they are installed.
 3. Installs the public packages into `tui`, `web`, `acp`, and `headless`.
-4. Installs the bundled pi2dsh engine, the Command Code provider, `@tintinweb/pi-subagents@0.20.0`, and `pi-mcp-adapter@7.0.1` into every profile.
+4. Installs the bundled pi2dsh engine, the GitHub-pinned Command Code provider at `713a5c292afac362856fcd3c3882daa13c5b6642`, `@tintinweb/pi-subagents@0.20.0`, and `pi-mcp-adapter@7.0.1` into every profile.
 5. Disables DSH's built-in subagent plugins so pi-subagents is the sole subagent implementation.
 6. Provides `execute_powershell` on Windows from the public `core` package.
 
@@ -161,7 +161,7 @@ export XAI_API_KEY=...
 
 ### Command Code
 
-Command Code is installed as a Pi package and its model list is fetched live from the
+The Command Code GitHub fork is installed as a Pi package and its model list is fetched live from the
 Command Code API at startup; pi2dsh owns the route, transport selection per model,
 and requests. It is deliberately **not** duplicated as a static `llm-pi-ai` provider,
 because that catalog is dynamic and spans several wire protocols.

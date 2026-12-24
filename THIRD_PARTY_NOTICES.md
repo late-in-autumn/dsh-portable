@@ -65,7 +65,7 @@ The public installer installs or invokes these third-party components:
 
 | Component | Version/range | Upstream license | Role |
 |---|---:|---|---|
-| `@commandcode/pi-commandcode-provider` | 0.3.0 | Apache-2.0 | Pi provider installed into every profile |
+| `late-in-autumn/pi-commandcode-provider` (GitHub) | `713a5c292afac362856fcd3c3882daa13c5b6642` | Apache-2.0 | Forked Pi provider installed into every profile; enables session affinity headers |
 | `@tintinweb/pi-subagents` | 0.20.0 | MIT | Pi subagent implementation installed into every profile |
 | `pi-mcp-adapter` | 7.0.1 | MIT | Pi MCP adapter installed into every profile |
 | `@late-in-autumn/execute-powershell-dsh` | ^1.2.0 | MIT | Public Windows PowerShell command/tool |

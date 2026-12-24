@@ -79,6 +79,7 @@ foreach ($installer in @('install.ps1', 'install.sh')) {
   $text = Get-Content -Raw (Join-Path $root $installer)
   if ($text -notmatch 'pi-mcp-adapter@7\.0\.1') { throw "$installer missing pinned pi-mcp-adapter" }
   if ($text -notmatch '@tintinweb/pi-subagents@0\.20\.0') { throw "$installer missing pi2dsh-compatible pi-subagents pin" }
+  if ($text -notmatch 'github:late-in-autumn/pi-commandcode-provider#713a5c292afac362856fcd3c3882daa13c5b6642') { throw "$installer missing pinned GitHub Command Code provider" }
 }
 $envExample = Get-Content -Raw (Join-Path $root '.env.example')
 if ($envExample -notmatch 'MCP_DIRECT_TOOLS=__none__') {
