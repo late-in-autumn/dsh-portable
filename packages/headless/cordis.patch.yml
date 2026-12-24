@@ -12,6 +12,12 @@
   config:
     default: portable
 
+- id: tool-result-pruner
+  disabled: false
+  config:
+    thresholdChars: 8192
+    headChars: 4096
+    tailChars: 1024
 - insert:
     - id: preset-portable
       name: '@deepseek-ai/dsh-agent-preset'

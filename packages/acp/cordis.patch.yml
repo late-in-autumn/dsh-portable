@@ -41,9 +41,13 @@
 - id: plan-mode
   disabled: true
 
-- id: tool-result-pruner
-  disabled: true
 
+- id: tool-result-pruner
+  disabled: false
+  config:
+    thresholdChars: 8192
+    headChars: 4096
+    tailChars: 1024
 - id: agent-instructions
   config:
     maxBytes: 65536

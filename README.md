@@ -24,6 +24,7 @@ belong in a separate private overlay (see [Private material](#private-material))
 | PowerShell | `@late-in-autumn/execute-powershell-dsh` is the public Windows PowerShell tool and replaces built-in `pwsh` when active |
 | Command Code | the GitHub fork `late-in-autumn/pi-commandcode-provider` with session affinity support and a live, multi-protocol model catalog served through pi2dsh |
 | Portable preset | A `portable` agent preset for web/TUI with persona, compaction, terminals, the platform shell tool, and the file-tools toggle; persistent shell tools are opt-in |
+| Tool-output pruning | Enabled on every surface: preset-owned for web/TUI and host-owned for ACP/headless; runs when compaction detects pressure or overflow |
 | Surfaces | `web`, `tui`, `acp`, and `headless` profile bundles |
 
 ## Compatibility

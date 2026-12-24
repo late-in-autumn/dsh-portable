@@ -46,6 +46,29 @@ for (const entry of fs.readdirSync(packagesRoot, { withFileTypes: true }).filter
   if (document.errors.length) throw document.errors[0]
 }
 JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'))
+const expectedVersion = '0.3.0-rc.4'
+const expectedBudget = { thresholdChars: 8192, headChars: 4096, tailChars: 1024 }
+const prunerPackage = '@deepseek-ai/dsh-compaction-tool-result-pruner'
+for (const packageName of ['preset', 'acp', 'headless']) {
+  const manifest = JSON.parse(fs.readFileSync(path.join(packagesRoot, packageName, 'package.json'), 'utf8'))
+  if (manifest.peerDependencies?.[prunerPackage] !== expectedVersion) throw `${packageName} missing tool-result-pruner peer dependency`
+  const patch = parseDocument(fs.readFileSync(path.join(packagesRoot, packageName, 'cordis.patch.yml'), 'utf8'))
+  if (patch.errors.length) throw patch.errors[0]
+  const rows = patch.toJS()
+  const insertedRows = rows.flatMap(row => row.insert ?? [])
+  let prunerRows = [...rows, ...insertedRows].filter(row => row.id === 'tool-result-pruner')
+  if (packageName === 'preset') {
+    const preset = insertedRows.find(row => row.id === 'preset-portable')
+    const groups = preset?.config?.plugins?.filter(row => row.id === 'compaction') ?? []
+    prunerRows = groups.flatMap(group => group.config ?? []).filter(row => row.id === 'tool-result-pruner')
+    if (groups.length !== 1 || groups[0].isolate?.toolResultPruner !== true || prunerRows.length !== 1) throw 'preset must mount its pruner in the isolated compaction group'
+  } else if (prunerRows.length !== 1 || prunerRows[0].disabled !== false) {
+    throw `${packageName} must explicitly enable host-plane pruning`
+  }
+  for (const [key, expected] of Object.entries(expectedBudget)) {
+    if (prunerRows[0].config?.[key] !== expected) throw `${packageName} has invalid ${key}`
+  }
+}
 '@
 node --input-type=module -e $validator $root
 if ($LASTEXITCODE -ne 0) { throw 'manifest or YAML validation failed' }
